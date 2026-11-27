@@ -1,5 +1,6 @@
 import express, { type Application, type Request, type Response } from 'express';
 import cors from 'cors';
+import globalErrorHandler from './middleware/error.middleware';
 
 const app: Application = express();
 
@@ -21,5 +22,7 @@ app.get('/', (req: Request, res: Response) => {
         author: 'Abrarul Rhythm',
     });
 });
+
+app.use(globalErrorHandler);
 
 export default app;
