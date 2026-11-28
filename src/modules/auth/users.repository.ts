@@ -11,6 +11,17 @@ const findUserByEmail = async (email: string) => {
     return result.rows[0] ?? null;
 };
 
+const findUserById = async (id: number) => {
+    const result = await pool.query(
+        `
+            SELECT * FROM users WHERE id = $1
+        `,
+        [id],
+    );
+
+    return result.rows[0] ?? null;
+};
+
 const createUser = async (name: string, email: string, hashPassword: string, role?: string) => {
     const result = await pool.query(
         `
@@ -25,5 +36,6 @@ const createUser = async (name: string, email: string, hashPassword: string, rol
 
 export const userRepository = {
     findUserByEmail,
+    findUserById,
     createUser,
 };
