@@ -1,10 +1,11 @@
 import { Router } from 'express';
 import { usersController } from './users.controller';
 import validateRequest from '../../middleware/validate.middleware';
-import { signupUserValidationSchema } from './users.validation';
+import { signupUserValidationSchema, userLoginValidationSchema } from './users.validation';
 
 const router = Router();
 
 router.post('/signup', validateRequest(signupUserValidationSchema), usersController.signupUser);
+router.post('/login', validateRequest(userLoginValidationSchema), usersController.loginUser);
 
 export const userRoute = router;

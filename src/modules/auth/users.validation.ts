@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { xid, z } from 'zod';
 
 export const signupUserValidationSchema = z.object({
     body: z.object({
@@ -10,5 +10,12 @@ export const signupUserValidationSchema = z.object({
                 message: 'Role must be either attendee or organizer',
             })
             .optional(),
+    }),
+});
+
+export const userLoginValidationSchema = z.object({
+    body: z.object({
+        email: z.string().trim().toLowerCase().email('Invalid email'),
+        password: z.string().min(1, 'Password is required'),
     }),
 });
