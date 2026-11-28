@@ -1,0 +1,19 @@
+import { z } from 'zod';
+
+export const createEventValidationSchema = z.object({
+    body: z.object({
+        title: z.string().trim().min(1, 'Title is required'),
+        description: z.string().trim().min(1, 'Description is required'),
+        category: z.string().trim().min(1, 'Category is required'),
+        date: z
+            .string()
+            .trim()
+            .refine((value) => !Number.isNaN(Date.parse(value)), 'Date must be a valid date'),
+        location: z.string().trim().min(1, 'Location is required'),
+        total_seats: z
+            .number('Total seats must be a number')
+            .int('Total seats must be an integer')
+            .min(1, 'Total seats must be at least 1'),
+        price: z.number('Price must be a number').min(0, 'Price must be 0 or greater'),
+    }),
+});

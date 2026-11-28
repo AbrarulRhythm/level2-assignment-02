@@ -1,0 +1,28 @@
+import type { NextFunction, Request, Response } from 'express';
+import sendResponse from '../../utils/sendResponse';
+import { eventsService } from './events.service';
+import AppError from '../../utils/AppError';
+
+const createEvent = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const organizerId = req.user?.id;
+        if (!organizerId) {
+            throw new AppError(401, 'Unauthorized user');
+        }
+
+        const result = await eventsService.createEventIntoDB(req.body, organizerId);
+
+        sendResponse(res, {
+            statusCode: 201,
+            success: true,
+            message: 'Event created successfully',
+            data: result,
+        });
+    } catch (error: any) {
+        next(error);
+    }
+};
+
+export const eventsController = {
+    createEvent,
+};
