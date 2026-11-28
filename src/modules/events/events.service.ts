@@ -1,3 +1,4 @@
+import AppError from '../../utils/AppError';
 import type { ICreateEvent } from './events.interface';
 import { eventsRepository } from './events.repository';
 
@@ -27,7 +28,19 @@ const getAllEventsFromDB = async (search?: string) => {
     return result;
 };
 
+const getSingleEventFromDB = async (id: string) => {
+    const eventId = Number(id);
+    const result = await eventsRepository.getSingleEvent(eventId);
+
+    if (!result) {
+        throw new AppError(404, 'Event not found');
+    }
+
+    return result;
+};
+
 export const eventsService = {
     createEventIntoDB,
     getAllEventsFromDB,
+    getSingleEventFromDB,
 };

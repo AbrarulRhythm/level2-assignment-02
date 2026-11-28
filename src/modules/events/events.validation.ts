@@ -17,3 +17,9 @@ export const createEventValidationSchema = z.object({
         price: z.number('Price must be a number').min(0, 'Price must be 0 or greater'),
     }),
 });
+
+export const eventIdParamSchema = z.object({
+    params: z.object({
+        id: z.coerce.number('Invalid event ID').int('Invalid event ID').positive('Invalid event ID').max(2147483647, 'Invalid event ID'),
+    }),
+});

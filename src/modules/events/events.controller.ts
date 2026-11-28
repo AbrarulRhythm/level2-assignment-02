@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 import sendResponse from '../../utils/sendResponse';
 import { eventsService } from './events.service';
 import AppError from '../../utils/AppError';
+import { number } from 'zod';
 
 const createEvent = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -40,7 +41,24 @@ const getAllEvents = async (req: Request, res: Response, next: NextFunction) => 
     }
 };
 
+const getSingleEvent = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const { id } = req.params;
+        const result = await eventsService.getSingleEventFromDB(id as string);
+
+        sendResponse(res, {
+            statusCode: 200,
+            success: true,
+            message: 'Event retrieved successfully',
+            data: result,
+        });
+    } catch (error: any) {
+        next(error);
+    }
+};
+
 export const eventsController = {
     createEvent,
     getAllEvents,
+    getSingleEvent,
 };
