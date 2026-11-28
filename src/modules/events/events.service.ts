@@ -19,6 +19,15 @@ const createEventIntoDB = async (payload: ICreateEvent, organizer_id: number) =>
     );
 };
 
+const getAllEventsFromDB = async (search?: string) => {
+    const normalizedSearch = search && search.trim().length > 0 ? search.trim() : undefined;
+
+    const result = await eventsRepository.getAllEvents(normalizedSearch);
+
+    return result;
+};
+
 export const eventsService = {
     createEventIntoDB,
+    getAllEventsFromDB,
 };

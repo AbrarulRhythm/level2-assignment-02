@@ -22,6 +22,29 @@ const createEvent = async (
     return result.rows[0];
 };
 
+const getAllEvents = async (search?: string) => {
+    if (search) {
+        const query = `
+            SELECT * FROM events WHERE 
+            title ILIKE $1 OR description ILIKE $1
+            ORDER BY created_at DESC;
+        `;
+        const escaped = search.replace(/[\\%_]/g, '\\$&');
+        const values = [`%${escaped}%`];
+        const result = await pool.query(query, values);
+        return result.rows;
+    }
+
+    const query = `
+        SELECT * FROM events
+        ORDER BY created_at DESC;
+    `;
+
+    const result = await pool.query(query);
+    return result.rows;
+};
+
 export const eventsRepository = {
     createEvent,
+    getAllEvents,
 };
