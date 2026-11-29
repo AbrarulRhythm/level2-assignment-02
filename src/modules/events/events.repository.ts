@@ -79,8 +79,43 @@ const getSingleEvent = async (eventId: number) => {
     return result.rows[0] ?? null;
 };
 
+const findEventById = async (eventId: number) => {
+    const result = await pool.query(
+        `
+            SELECT * FROM events WHERE id = $1
+        `,
+        [eventId],
+    );
+
+    return result.rows[0] ?? null;
+};
+
+const ALLOWED_COLUMNS = ['title', 'description', 'category', 'date', 'location', 'total_seats', 'available_seats', 'price'];
+
+const updateEvent = async (eventId: number, fieldsToUpdate: Record<string, any>) => {
+    const keys = Object.keys(fieldsToUpdate).filter((k) => ALLOWED_COLUMNS.includes(k));
+
+    const setClauses = keys.map((key, index) => `${key} = $${index + 1}`);
+    setClauses.push(`updated_at = NOW()`);
+
+    const values: any[] = keys.map((key) => fieldsToUpdate[key]);
+    values.push(eventId);
+
+    const query = `
+        UPDATE events
+        SET ${setClauses.join(', ')}
+        WHERE id = $${values.length}
+        RETURNING *;
+    `;
+
+    const result = await pool.query(query, values);
+    return result.rows[0];
+};
+
 export const eventsRepository = {
     createEvent,
     getAllEvents,
     getSingleEvent,
+    findEventById,
+    updateEvent,
 };

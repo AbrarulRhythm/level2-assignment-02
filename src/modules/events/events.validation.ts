@@ -23,3 +23,30 @@ export const eventIdParamSchema = z.object({
         id: z.coerce.number('Invalid event ID').int('Invalid event ID').positive('Invalid event ID').max(2147483647, 'Invalid event ID'),
     }),
 });
+
+export const updateEventValidationSchema = z.object({
+    params: z.object({
+        id: z.coerce.number('Invalid event ID').int('Invalid event ID').positive('Invalid event ID').max(2147483647, 'Invalid event ID'),
+    }),
+    body: z
+        .object({
+            title: z.string().trim().min(1, 'Title cannot be empty').optional(),
+            description: z.string().trim().min(1, 'Description cannot be empty').optional(),
+            category: z.string().trim().min(1, 'Category cannot be empty').optional(),
+            date: z
+                .string()
+                .trim()
+                .refine((value) => !Number.isNaN(Date.parse(value)), 'Date must be a valid date')
+                .optional(),
+            location: z.string().trim().min(1, 'Location cannot be empty').optional(),
+            total_seats: z
+                .number('Total seats must be a number')
+                .int('Total seats must be an integer')
+                .min(1, 'Total seats must be at least 1')
+                .optional(),
+            price: z.number('Price must be a number').min(0, 'Price must be 0 or greater').optional(),
+        })
+        .refine((data) => Object.keys(data).length > 0, {
+            message: 'At least one field is required',
+        }),
+});

@@ -1,5 +1,5 @@
 import AppError from '../../utils/AppError';
-import type { ICreateEvent } from './events.interface';
+import type { ICreateEvent, IUpdateEventPayload } from './events.interface';
 import { eventsRepository } from './events.repository';
 
 const createEventIntoDB = async (payload: ICreateEvent, organizer_id: number) => {
@@ -39,8 +39,57 @@ const getSingleEventFromDB = async (id: string) => {
     return result;
 };
 
+const UPDATABLE_FIELDS = ['title', 'description', 'category', 'date', 'location', 'total_seats', 'price'] as const;
+
+const updateEventFromDB = async (id: string, payload: IUpdateEventPayload, organizerId: number | string) => {
+    const eventId = Number(id);
+
+    // Check esisting events
+    const existingEvent = await eventsRepository.findEventById(eventId);
+    if (!existingEvent) {
+        throw new AppError(404, 'Event not found');
+    }
+
+    // Check ownership
+    if (Number(existingEvent.organizer_id) !== Number(organizerId)) {
+        throw new AppError(403, 'You are not allowed to update this event');
+    }
+
+    // Pick only allowed fields from request body
+    const fieldsToUpdate: Record<string, any> = {};
+    for (const key of UPDATABLE_FIELDS) {
+        if (payload[key] !== undefined) {
+            fieldsToUpdate[key] = payload[key];
+        }
+    }
+
+    // At least one updatable field is required
+    if (Object.keys(fieldsToUpdate).length === 0) {
+        throw new AppError(400, 'At least one updatable field is required');
+    }
+
+    // Seat adjustment rule when total_seats is updated
+    if (fieldsToUpdate.total_seats !== undefined) {
+        const total_seats = Number(fieldsToUpdate.total_seats);
+
+        const sold = await eventsRepository.getConfirmedTicketsCount(eventId);
+        const newAvailableSeats = total_seats - sold;
+
+        if (newAvailableSeats < 0) {
+            throw new AppError(400, `Cannot set total_seats below already sold tickets (${sold})`);
+        }
+
+        fieldsToUpdate.total_seats = total_seats;
+        fieldsToUpdate.available_seats = newAvailableSeats;
+    }
+
+    const result = await eventsRepository.updateEvent(eventId, fieldsToUpdate);
+    return result;
+};
+
 export const eventsService = {
     createEventIntoDB,
     getAllEventsFromDB,
     getSingleEventFromDB,
+    updateEventFromDB,
 };

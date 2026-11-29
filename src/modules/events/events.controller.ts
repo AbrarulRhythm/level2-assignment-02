@@ -57,8 +57,30 @@ const getSingleEvent = async (req: Request, res: Response, next: NextFunction) =
     }
 };
 
+const updateEvent = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const { id } = req.params;
+        const organizerId = req.user?.id;
+        if (!organizerId) {
+            throw new AppError(401, 'Unauthorized user');
+        }
+
+        const result = await eventsService.updateEventFromDB(id as string, req.body, organizerId);
+
+        sendResponse(res, {
+            statusCode: 200,
+            success: true,
+            message: 'Event updated successfully',
+            data: result,
+        });
+    } catch (error: any) {
+        next(error);
+    }
+};
+
 export const eventsController = {
     createEvent,
     getAllEvents,
     getSingleEvent,
+    updateEvent,
 };
