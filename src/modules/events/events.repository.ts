@@ -79,6 +79,19 @@ const getSingleEvent = async (eventId: number) => {
     return result.rows[0] ?? null;
 };
 
+const getConfirmedTicketsCount = async (eventId: number): Promise<number> => {
+    const result = await pool.query(
+        `
+            SELECT COALESCE(SUM(tickets_booked), 0)::int AS sold
+            FROM bookings
+            WHERE event_id = $1 AND status = 'confirmed'
+        `,
+        [eventId],
+    );
+
+    return result.rows[0].sold;
+};
+
 const findEventById = async (eventId: number) => {
     const result = await pool.query(
         `
@@ -116,6 +129,7 @@ export const eventsRepository = {
     createEvent,
     getAllEvents,
     getSingleEvent,
+    getConfirmedTicketsCount,
     findEventById,
     updateEvent,
 };
