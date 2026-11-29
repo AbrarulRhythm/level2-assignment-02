@@ -10,5 +10,6 @@ router.post('/', auth('organizer'), validateRequest(createEventValidationSchema)
 router.get('/', eventsController.getAllEvents);
 router.get('/:id', validateRequest(eventIdParamSchema), eventsController.getSingleEvent);
 router.patch('/:id', auth('organizer'), validateRequest(updateEventValidationSchema), eventsController.updateEvent);
+router.delete('/:id', auth('organizer'), validateRequest(eventIdParamSchema), eventsController.deleteEvent);
 
 export const eventRoute = router;

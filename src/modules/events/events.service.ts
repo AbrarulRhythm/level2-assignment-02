@@ -87,9 +87,36 @@ const updateEventFromDB = async (id: string, payload: IUpdateEventPayload, organ
     return result;
 };
 
+const eventDeleteFromDB = async (id: string, organizerId: number | string) => {
+    const eventId = Number(id);
+
+    // Check esisting events
+    const existingEvent = await eventsRepository.findEventById(eventId);
+    if (!existingEvent) {
+        throw new AppError(404, 'Event not found');
+    }
+
+    // Check ownership
+    if (Number(existingEvent.organizer_id) !== Number(organizerId)) {
+        throw new AppError(403, 'You are not allowed to delete this event');
+    }
+
+    // Check confirmed bookings
+    const hasConfirmed = await eventsRepository.hasConfirmedBookings(eventId);
+
+    if (hasConfirmed) {
+        throw new AppError(400, 'Cannot delete event with confirmed bookings');
+    }
+
+    await eventsRepository.deleteEventById(eventId);
+
+    return null;
+};
+
 export const eventsService = {
     createEventIntoDB,
     getAllEventsFromDB,
     getSingleEventFromDB,
     updateEventFromDB,
+    eventDeleteFromDB,
 };

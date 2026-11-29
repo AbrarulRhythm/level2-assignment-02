@@ -125,6 +125,30 @@ const updateEvent = async (eventId: number, fieldsToUpdate: Record<string, any>)
     return result.rows[0];
 };
 
+const deleteEventById = async (eventId: number) => {
+    const result = await pool.query(
+        `
+            DELETE FROM events WHERE id = $1 RETURNING id;
+        `,
+        [eventId],
+    );
+
+    return result.rows[0] ?? null;
+};
+
+const hasConfirmedBookings = async (eventId: number): Promise<boolean> => {
+    const result = await pool.query(
+        `
+            SELECT 1 FROM bookings WHERE event_id = $1 
+            AND status = 'confirmed'
+            LIMIT 1;
+        `,
+        [eventId],
+    );
+
+    return (result.rowCount ?? 0) > 0;
+};
+
 export const eventsRepository = {
     createEvent,
     getAllEvents,
@@ -132,4 +156,6 @@ export const eventsRepository = {
     getConfirmedTicketsCount,
     findEventById,
     updateEvent,
+    deleteEventById,
+    hasConfirmedBookings,
 };
