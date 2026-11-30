@@ -90,7 +90,7 @@ const updateEventFromDB = async (id: string, payload: IUpdateEventPayload, organ
 const eventDeleteFromDB = async (id: string, organizerId: number | string) => {
     const eventId = Number(id);
 
-    // Check esisting events
+    // Check existing events
     const existingEvent = await eventsRepository.findEventById(eventId);
     if (!existingEvent) {
         throw new AppError(404, 'Event not found');

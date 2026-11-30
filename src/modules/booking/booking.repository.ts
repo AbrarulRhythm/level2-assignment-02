@@ -1,0 +1,54 @@
+import { pool } from '../../config/db';
+import AppError from '../../utils/AppError';
+
+const eventBooking = async (eventId: number, userId: number, ticketsCount: number, totalPrice: string) => {
+    const client = await pool.connect();
+
+    try {
+        await client.query('BEGIN');
+
+        const seatUpdateResult = await client.query(
+            `
+            UPDATE events SET
+
+            available_seats = available_seats - $1,
+            updated_at = NOW()
+            
+            WHERE id = $2 AND available_seats >= $1
+            RETURNING id, available_seats;
+        `,
+            [ticketsCount, eventId],
+        );
+
+        if ((seatUpdateResult.rowCount ?? 0) === 0) {
+            throw new AppError(400, 'Insufficient available seats for this event');
+        }
+
+        const bookingInsertResult = await client.query(
+            `
+            INSERT INTO bookings (
+                event_id,
+                attendee_id,
+                tickets_booked,
+                total_price,
+                status
+            )
+            VALUES ($1, $2, $3, $4, 'confirmed') 
+            RETURNING *;
+        `,
+            [eventId, userId, ticketsCount, totalPrice],
+        );
+
+        await client.query('COMMIT');
+        return bookingInsertResult.rows[0];
+    } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+    } finally {
+        client.release();
+    }
+};
+
+export const bookingRepository = {
+    eventBooking,
+};
