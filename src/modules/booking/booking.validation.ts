@@ -10,3 +10,13 @@ export const eventBookingValidationSchema = z.object({
         tickets_booked: z.number('Tickets booked must be a number').int('Tickets booked must be an integer').min(1, 'Must be at least 1'),
     }),
 });
+
+export const bookingIdParamSchema = z.object({
+    params: z.object({
+        id: z.coerce
+            .number('Invalid booking ID')
+            .int('Invalid booking ID')
+            .positive('Invalid booking ID')
+            .max(2147483647, 'Invalid booking ID'),
+    }),
+});

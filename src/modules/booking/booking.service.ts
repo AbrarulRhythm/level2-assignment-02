@@ -1,3 +1,4 @@
+import { number } from 'zod';
 import AppError from '../../utils/AppError';
 import { eventsRepository } from '../events/events.repository';
 import type { IEventBooking } from './booking.interface';
@@ -43,7 +44,36 @@ const getAllBookingsFromDB = async (userId: number | string) => {
     return result;
 };
 
+const cancelBookingFromDB = async (rawBookingId: string, userId: number) => {
+    // Find booking with event date
+    const bookingId = Number(rawBookingId);
+    const booking = await bookingRepository.findBookingByIdWithEvent(bookingId);
+    if (!booking) {
+        throw new AppError(404, 'Booking not found');
+    }
+
+    // Check ownership
+    if (Number(booking.attendee_id) !== Number(userId)) {
+        throw new AppError(403, 'You are not allowed to cancel this booking');
+    }
+
+    // Already cancelled
+    if (booking.status === 'cancelled') {
+        throw new AppError(409, 'Booking is already cancelled');
+    }
+
+    // Event date already passed
+    const eventDate = new Date(booking.event_date);
+    if (isNaN(eventDate.getTime()) || eventDate.getTime() <= Date.now()) {
+        throw new AppError(400, 'Cannot cancel booking after the event date has already passed');
+    }
+
+    const result = await bookingRepository.cancelBookingAndRestoreSeats(bookingId, booking.event_id, booking.tickets_booked);
+    return result;
+};
+
 export const bookingService = {
     eventBookingFromDB,
     getAllBookingsFromDB,
+    cancelBookingFromDB,
 };

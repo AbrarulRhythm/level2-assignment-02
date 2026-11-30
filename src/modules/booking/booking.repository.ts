@@ -76,7 +76,69 @@ const findBookingByUserId = async (userId: number | string) => {
     return result.rows;
 };
 
+const findBookingByIdWithEvent = async (bookingId: number) => {
+    const result = await pool.query(
+        `
+            SELECT 
+            b.*,
+            e.date AS event_date
+            
+            FROM bookings b
+            INNER JOIN events e ON b.event_id = e.id
+            WHERE b.id = $1;
+        `,
+        [bookingId],
+    );
+
+    return result.rows[0] ?? null;
+};
+
+const cancelBookingAndRestoreSeats = async (bookingId: number, eventId: number, ticketsBooked: number) => {
+    const client = await pool.connect();
+
+    try {
+        await client.query('BEGIN');
+
+        const bookingUpdateResult = await client.query(
+            `
+                UPDATE bookings
+                SET status = 'cancelled',
+                    updated_at = NOW()
+
+                WHERE id = $1 AND status <> 'cancelled'
+                RETURNING *;
+            `,
+            [bookingId],
+        );
+
+        if ((bookingUpdateResult.rowCount ?? 0) === 0) {
+            throw new AppError(409, 'Booking is already cancelled');
+        }
+
+        await client.query(
+            `
+                UPDATE events
+                SET available_seats = available_seats + $1,
+                    updated_at = NOW()
+
+                WHERE id = $2;
+            `,
+            [ticketsBooked, eventId],
+        );
+
+        await client.query('COMMIT');
+        return bookingUpdateResult.rows[0];
+    } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+    } finally {
+        client.release();
+    }
+};
+
 export const bookingRepository = {
     eventBooking,
     findBookingByUserId,
+    findBookingByIdWithEvent,
+    cancelBookingAndRestoreSeats,
 };
