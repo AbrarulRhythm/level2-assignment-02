@@ -38,6 +38,12 @@ const eventBookingFromDB = async (payload: IEventBooking, userId: number | strin
     return result;
 };
 
+const getAllBookingsFromDB = async (userId: number | string) => {
+    const result = await bookingRepository.findBookingByUserId(userId);
+    return result;
+};
+
 export const bookingService = {
     eventBookingFromDB,
+    getAllBookingsFromDB,
 };

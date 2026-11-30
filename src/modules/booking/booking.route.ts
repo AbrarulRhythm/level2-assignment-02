@@ -7,5 +7,6 @@ import { eventBookingValidationSchema } from './booking.validation';
 const router = Router();
 
 router.post('/', auth('attendee', 'organizer'), validateRequest(eventBookingValidationSchema), bookingController.eventBooking);
+router.get('/', auth(), bookingController.getAllBookings);
 
 export const bookingRoute = router;

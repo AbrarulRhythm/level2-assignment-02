@@ -22,6 +22,27 @@ const eventBooking = async (req: Request, res: Response, next: NextFunction) => 
     }
 };
 
+const getAllBookings = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const userId = req.user?.id;
+        if (!userId) {
+            throw new AppError(401, 'Unauthorized user');
+        }
+
+        const result = await bookingService.getAllBookingsFromDB(userId);
+
+        sendResponse(res, {
+            statusCode: 200,
+            success: true,
+            message: 'Bookings retrieved successfully',
+            data: result,
+        });
+    } catch (error: any) {
+        next(error);
+    }
+};
+
 export const bookingController = {
     eventBooking,
+    getAllBookings,
 };
