@@ -2,7 +2,7 @@ import express, { type Application, type Request, type Response } from 'express'
 import cors from 'cors';
 import globalErrorHandler from './middleware/error.middleware';
 import { userRoute } from './modules/auth/users.route';
-import { eventRoute } from './modules/events/events.route';
+import { eventRoute } from './modules/event/events.route';
 import { bookingRoute } from './modules/booking/booking.route';
 
 const app: Application = express();

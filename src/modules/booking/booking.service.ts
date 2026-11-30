@@ -1,6 +1,6 @@
 import { number } from 'zod';
 import AppError from '../../utils/AppError';
-import { eventsRepository } from '../events/events.repository';
+import { eventsRepository } from '../event/events.repository';
 import type { IEventBooking } from './booking.interface';
 import { bookingRepository } from './booking.repository';
 
