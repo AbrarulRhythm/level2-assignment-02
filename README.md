@@ -4,11 +4,12 @@ Event & Ticket Booking Platform: a modular backend for managing community events
 
 ## 🔗 Important Links
 
-| Item              | Link                                                      |
-| ----------------- | --------------------------------------------------------- |
-| GitHub Repository | https://github.com/AbrarulRhythm/level2-assignment-02.git |
-| Live Deployment   | https://l2-assignment-02-server.vercel.app/               |
-| Interview Video   | https://drive.google.com/... (or https://youtu.be/...)    |
+| Item                               | Link                                                  |
+| ---------------------------------- | ----------------------------------------------------- |
+| GitHub Repository                  | https://github.com/AbrarulRhythm/level2-assignment-02 |
+| Live Deployment                    | https://l2-assignment-02-server.vercel.app            |
+| Interview Video 1 (RBAC)           | https://youtu.be/vTc3f7fBDz4?si=cZXZ_fKunekrr-LU      |
+| Interview Video 2 (Error Handling) | https://youtu.be/47-BSqUaVlM?si=PmmvHNp1Mk5CjZNH      |
 
 ## 📖 Project Overview
 
@@ -539,7 +540,7 @@ Questions answered:
 1. _**Role-Based Authorization:** Explain how you implement role-based access control (RBAC) middleware to restrict event creation to organizer accounts versus attendee accounts._
 2. _**Centralized Error Handling:** How does a 4-parameter centralized error-handling middleware catch both synchronous and asynchronous errors across your layered architecture?_
 
-Video link: https://drive.google.com/...
+| Interview Video | [Video 1 (RBAC)](https://youtu.be/vTc3f7fBDz4?si=cZXZ_fKunekrr-LU) · [Video 2 (Error Handling)](https://youtu.be/47-BSqUaVlM?si=PmmvHNp1Mk5CjZNH) |
 
 ## 🚀 Deployment
 
